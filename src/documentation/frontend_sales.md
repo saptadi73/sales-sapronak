@@ -47,15 +47,16 @@ Fokus dokumen ini:
 | `/api/sales/draft-order/bon-reguler` | `POST` | user | create draft Sales Order bon reguler |
 | `/api/sales/draft-order/non-ongkir` | `POST` | user | create draft Sales Order non-ongkir tanpa auto ongkir |
 
-## Base URL
+## Konfigurasi Production
 
-Contoh base URL Odoo:
+Aplikasi production menggunakan konfigurasi Odoo tetap berikut:
 
 ```text
-https://your-odoo-host
+Base URL: https://siskab.kanjabung.com
+Database: odoo_prod
 ```
 
-Semua endpoint di bawah menggunakan base URL tersebut.
+URL dan database tidak diinput oleh pengguna pada halaman login. Semua endpoint di bawah menggunakan konfigurasi tersebut.
 
 ## Authentication Model
 
@@ -120,7 +121,7 @@ Endpoint untuk login dari frontend Vue.js dan membuat session Odoo.
   "params": {
     "login": "user@example.com",
     "password": "secret",
-    "db": "database_name"
+    "db": "odoo_prod"
   }
 }
 ```
@@ -134,7 +135,7 @@ Endpoint untuk login dari frontend Vue.js dan membuat session Odoo.
   "data": {
     "uid": 12,
     "session_id": "2d2c7d9f....",
-    "db": "database_name",
+    "db": "odoo_prod",
     "login": "user@example.com",
     "name": "Demo User",
     "partner_id": 45,

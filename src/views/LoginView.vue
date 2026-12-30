@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { authenticate, debugAuthenticateCors, type CorsDebugResult } from '@/services/odooApi'
 import { useSessionStore } from '@/stores/session'
+import { ODOO_BASE_URL, ODOO_DATABASE } from '@/config'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,8 +15,6 @@ const corsDebugLoading = ref(false)
 const corsDebugResult = ref<CorsDebugResult | null>(null)
 
 const form = reactive({
-  baseUrl: sessionStore.baseUrl || '',
-  db: sessionStore.db || '',
   login: '',
   password: '',
 })
@@ -25,15 +24,13 @@ async function submitLogin() {
   errorMessage.value = ''
 
   try {
-    const response = await authenticate(form.baseUrl, {
+    const response = await authenticate(ODOO_BASE_URL, {
       login: form.login,
       password: form.password,
-      db: form.db,
+      db: ODOO_DATABASE,
     })
 
     sessionStore.setSession({
-      baseUrl: form.baseUrl,
-      db: form.db,
       user: response.data,
     })
 
@@ -52,8 +49,8 @@ async function runCorsDebug() {
   corsDebugResult.value = null
 
   try {
-    const result = await debugAuthenticateCors(form.baseUrl, {
-      db: form.db,
+    const result = await debugAuthenticateCors(ODOO_BASE_URL, {
+      db: ODOO_DATABASE,
       login: form.login,
       password: form.password,
     })
@@ -87,29 +84,12 @@ async function runCorsDebug() {
       <h1 class="text-2xl font-bold text-slate-900">Login Odoo Sales</h1>
       <p class="mt-2 text-sm text-slate-600">Autentikasi JSON-RPC untuk session Odoo.</p>
 
+      <div class="mt-6 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+        <p><span class="font-medium">Odoo:</span> {{ ODOO_BASE_URL }}</p>
+        <p><span class="font-medium">Database:</span> {{ ODOO_DATABASE }}</p>
+      </div>
+
       <form class="mt-6 space-y-4" @submit.prevent="submitLogin">
-        <label class="block space-y-1">
-          <span class="text-sm font-medium text-slate-700">Base URL Odoo</span>
-          <input
-            v-model="form.baseUrl"
-            type="url"
-            required
-            placeholder="https://your-odoo-host"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none ring-emerald-500 focus:ring"
-          />
-        </label>
-
-        <label class="block space-y-1">
-          <span class="text-sm font-medium text-slate-700">Database</span>
-          <input
-            v-model="form.db"
-            type="text"
-            required
-            placeholder="database_name"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none ring-emerald-500 focus:ring"
-          />
-        </label>
-
         <label class="block space-y-1">
           <span class="text-sm font-medium text-slate-700">Login</span>
           <input
@@ -143,7 +123,7 @@ async function runCorsDebug() {
 
         <button
           type="button"
-          :disabled="corsDebugLoading || !form.baseUrl"
+          :disabled="corsDebugLoading"
           class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           @click="runCorsDebug"
         >

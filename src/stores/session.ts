@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import type { OdooAuthData } from '@/types/odoo'
+import { ODOO_BASE_URL, ODOO_DATABASE } from '@/config'
 
 interface SessionSnapshot {
   baseUrl: string
@@ -11,8 +12,8 @@ interface SessionSnapshot {
 const STORAGE_KEY = 'sales-odoo-session'
 
 export const useSessionStore = defineStore('session', () => {
-  const baseUrl = ref('')
-  const db = ref('')
+  const baseUrl = ref(ODOO_BASE_URL)
+  const db = ref(ODOO_DATABASE)
   const user = ref<OdooAuthData | null>(null)
 
   const isAuthenticated = computed(() => Boolean(user.value?.uid || user.value?.session_id))
@@ -34,24 +35,24 @@ export const useSessionStore = defineStore('session', () => {
 
     try {
       const parsed = JSON.parse(raw) as SessionSnapshot
-      baseUrl.value = parsed.baseUrl || ''
-      db.value = parsed.db || ''
+      baseUrl.value = ODOO_BASE_URL
+      db.value = ODOO_DATABASE
       user.value = parsed.user ?? null
     } catch {
       localStorage.removeItem(STORAGE_KEY)
     }
   }
 
-  function setSession(payload: { baseUrl: string; db: string; user: OdooAuthData }) {
-    baseUrl.value = payload.baseUrl.replace(/\/$/, '')
-    db.value = payload.db
+  function setSession(payload: { user: OdooAuthData }) {
+    baseUrl.value = ODOO_BASE_URL
+    db.value = ODOO_DATABASE
     user.value = payload.user
     saveToStorage()
   }
 
   function logout() {
-    baseUrl.value = ''
-    db.value = ''
+    baseUrl.value = ODOO_BASE_URL
+    db.value = ODOO_DATABASE
     user.value = null
     localStorage.removeItem(STORAGE_KEY)
   }
