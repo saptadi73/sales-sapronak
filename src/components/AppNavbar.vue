@@ -40,10 +40,29 @@ function closeMobile() {
 
       <button
         type="button"
-        class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 lg:hidden"
+        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 lg:hidden"
+        :aria-expanded="mobileOpen"
+        aria-controls="mobile-navigation"
+        :aria-label="mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
         @click="mobileOpen = !mobileOpen"
       >
-        Menu
+        <svg v-if="!mobileOpen" aria-hidden="true" viewBox="0 0 20 20" fill="none" class="h-5 w-5">
+          <path
+            d="M3 5h14M3 10h14M3 15h14"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg v-else aria-hidden="true" viewBox="0 0 20 20" fill="none" class="h-5 w-5">
+          <path
+            d="m5 5 10 10M15 5 5 15"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+        {{ mobileOpen ? 'Tutup' : 'Menu' }}
       </button>
 
       <nav class="hidden items-center gap-2 lg:flex">
@@ -70,12 +89,17 @@ function closeMobile() {
       </nav>
     </div>
 
-    <nav v-if="mobileOpen" class="space-y-2 border-t border-slate-200 px-4 py-3 lg:hidden">
+    <nav
+      v-if="mobileOpen"
+      id="mobile-navigation"
+      class="space-y-2 border-t border-slate-200 bg-slate-50/80 px-4 py-3 lg:hidden"
+      aria-label="Navigasi utama"
+    >
       <RouterLink
         v-for="item in links"
         :key="item.to"
         :to="item.to"
-        class="block rounded-lg px-3 py-2 text-sm font-medium"
+        class="block min-h-10 rounded-lg px-3 py-2 text-sm font-medium"
         :class="
           route.path === item.to
             ? 'bg-slate-900 text-white'
@@ -87,7 +111,7 @@ function closeMobile() {
       </RouterLink>
       <button
         type="button"
-        class="w-full rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white hover:bg-rose-700"
+        class="min-h-10 w-full rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white hover:bg-rose-700"
         @click="logout"
       >
         Logout

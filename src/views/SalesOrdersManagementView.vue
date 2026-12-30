@@ -251,7 +251,7 @@ onMounted(async () => {
     </div>
 
     <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-      <div class="grid gap-3 md:grid-cols-8">
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-8">
         <label class="space-y-1">
           <span class="text-sm font-medium text-slate-700">Scope</span>
           <select
@@ -286,7 +286,7 @@ onMounted(async () => {
           <span>Unpaid only</span>
         </label>
 
-        <label class="space-y-1 md:col-span-2">
+        <label class="space-y-1 sm:col-span-2 xl:col-span-2">
           <span class="text-sm font-medium text-slate-700">Payment Status</span>
           <select
             v-model="filters.payment_status"
@@ -299,7 +299,7 @@ onMounted(async () => {
           </select>
         </label>
 
-        <div class="space-y-1 md:col-span-2">
+        <div class="space-y-1 sm:col-span-2 xl:col-span-2">
           <span class="text-sm font-medium text-slate-700">Payment Statuses</span>
           <div class="flex flex-wrap gap-2 rounded-lg border border-slate-300 p-2">
             <button
@@ -319,7 +319,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <label class="space-y-1 md:col-span-2">
+        <label class="space-y-1 sm:col-span-2 xl:col-span-2">
           <span class="text-sm font-medium text-slate-700">Customer QR Ref</span>
           <input
             v-model="filters.customer_qr_ref"
@@ -329,7 +329,7 @@ onMounted(async () => {
           />
         </label>
 
-        <div class="flex items-end gap-2 md:col-span-2">
+        <div class="flex items-end gap-2 sm:col-span-2 xl:col-span-2">
           <button
             type="button"
             :disabled="loading"
@@ -356,7 +356,78 @@ onMounted(async () => {
         menyesuaikan active/default Business Category user.
       </p>
 
-      <div class="overflow-x-auto">
+      <div class="space-y-3 lg:hidden">
+        <p
+          v-if="!loading && sortedOrders.length === 0 && !hasQrFilter"
+          class="rounded-xl border border-dashed border-slate-300 px-3 py-5 text-center text-sm text-slate-500"
+        >
+          Data SO kosong.
+        </p>
+        <article
+          v-for="order in sortedOrders"
+          :key="order.sale_order_id"
+          class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
+        >
+          <div class="flex min-w-0 items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="break-words font-semibold text-slate-900">{{ order.name }}</h3>
+              <p class="mt-0.5 break-words text-xs text-slate-500">
+                {{ order.commitment_date || order.date_order || '-' }}
+              </p>
+            </div>
+            <span
+              class="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+            >
+              {{ order.state }}
+            </span>
+          </div>
+          <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-sm">
+            <div class="min-w-0">
+              <dt class="text-xs text-slate-500">Customer</dt>
+              <dd class="break-words font-medium text-slate-800">
+                {{ order.partner_name || '-' }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-xs text-slate-500">Type</dt>
+              <dd class="break-words text-slate-700">
+                {{ order.sale_order_type_label || order.sale_order_type || '-' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Payment</dt>
+              <dd class="break-words text-slate-700">{{ order.payment_status || '-' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Total</dt>
+              <dd class="break-words font-semibold text-slate-900">
+                {{ formatCurrency(order.amount_total) }}
+              </dd>
+            </div>
+          </dl>
+          <div class="grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
+            <button
+              type="button"
+              class="min-h-10 rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              @click="editOrder(order.sale_order_id)"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              :disabled="
+                loadingConfirm === order.sale_order_id || !['draft', 'sent'].includes(order.state)
+              "
+              class="min-h-10 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300"
+              @click="confirmOrder(order.sale_order_id)"
+            >
+              {{ loadingConfirm === order.sale_order_id ? 'Proses...' : 'Confirm' }}
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="hidden overflow-x-auto lg:block">
         <table class="min-w-full text-left text-sm text-slate-700">
           <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
             <tr>

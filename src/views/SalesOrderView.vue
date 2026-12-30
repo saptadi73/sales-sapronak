@@ -471,7 +471,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="relative z-10 overflow-x-auto overflow-y-visible">
+      <div class="relative z-10 hidden overflow-x-auto overflow-y-visible md:block">
         <table class="min-w-full text-left text-sm text-slate-700">
           <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
             <tr>
@@ -530,6 +530,66 @@ onMounted(async () => {
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="relative z-10 space-y-3 md:hidden">
+        <article
+          v-for="line in form.lines"
+          :key="line.rowId"
+          class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
+        >
+          <div>
+            <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Product</p>
+            <ProductSearchInput
+              v-model="line.product_id"
+              :customer-id="customer?.partner_id ?? null"
+              :disabled="loadingMaster"
+              @select="onLineProductSelect(line, $event)"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="space-y-1">
+              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Qty</span>
+              <input
+                v-model.number="line.product_uom_qty"
+                type="number"
+                min="0.01"
+                step="0.01"
+                :disabled="loadingMaster"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none ring-emerald-500 focus:ring"
+              />
+            </label>
+            <label class="space-y-1">
+              <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Price Unit
+              </span>
+              <input
+                v-model.number="line.price_unit"
+                type="number"
+                min="0"
+                step="0.01"
+                :disabled="loadingMaster"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none ring-emerald-500 focus:ring"
+              />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
+            <div class="min-w-0">
+              <p class="text-xs text-slate-500">Sub Total</p>
+              <p class="break-words text-sm font-semibold text-slate-900">
+                {{ formatCurrency(lineSubtotal(line)) }}
+              </p>
+            </div>
+            <button
+              type="button"
+              :disabled="loadingMaster"
+              class="min-h-10 shrink-0 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              @click="removeLine(line.rowId)"
+            >
+              Hapus
+            </button>
+          </div>
+        </article>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
