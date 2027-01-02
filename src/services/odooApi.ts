@@ -16,6 +16,7 @@ import type {
   ProductItem,
   SalesOrderHistoryItem,
 } from '@/types/odoo'
+import { CHANGE_PASSWORD_PROXY_PATH, ODOO_DATABASE } from '@/config'
 
 export const ODOO_API_TOAST_EVENT = 'odoo-api-toast'
 
@@ -227,6 +228,38 @@ export function authenticate(
   payload: { login: string; password: string; db: string },
 ) {
   return postJsonRpc<OdooAuthData>(baseUrl, '/api/sales/authenticate', payload)
+}
+
+export async function changePassword(
+  payload: { userId: number; login: string; currentPassword: string; newPassword: string },
+) {
+  const response = await fetch(CHANGE_PASSWORD_PROXY_PATH, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      db: ODOO_DATABASE,
+      login: payload.login,
+      password: payload.currentPassword,
+    },
+    body: JSON.stringify({
+      user_id: payload.userId,
+      new_password: payload.newPassword,
+    }),
+  })
+
+  let raw: { result?: string; status?: boolean; error?: string } = {}
+  try {
+    raw = (await response.json()) as { result?: string; status?: boolean; error?: string }
+  } catch {
+    raw = {}
+  }
+
+  if (!response.ok || raw?.result !== 'success') {
+    throw new Error(raw?.error || raw?.result || `Gagal mengganti password (HTTP ${response.status})`)
+  }
+
+  return raw
 }
 
 export function getProducts(

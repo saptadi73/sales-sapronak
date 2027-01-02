@@ -11,6 +11,7 @@ const sessionStore = useSessionStore()
 
 const loading = ref(false)
 const errorMessage = ref('')
+const successMessage = ref(typeof route.query.message === 'string' ? route.query.message : '')
 const corsDebugLoading = ref(false)
 const corsDebugResult = ref<CorsDebugResult | null>(null)
 
@@ -81,13 +82,16 @@ async function runCorsDebug() {
     <section
       class="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
     >
-      <h1 class="text-2xl font-bold text-slate-900">Login Odoo Sales</h1>
-      <p class="mt-2 text-sm text-slate-600">Autentikasi JSON-RPC untuk session Odoo.</p>
+      <img src="/logo-sapro.png" alt="Logo Sapronak" class="mx-auto mb-4 h-24 w-24 rounded-2xl object-cover" />
+      <h1 class="text-center text-2xl font-bold text-slate-900">Login Odoo Sales</h1>
+      <p class="mt-2 text-center text-sm text-slate-600">Autentikasi JSON-RPC untuk session Odoo.</p>
 
       <div class="mt-6 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
         <p><span class="font-medium">Odoo:</span> {{ ODOO_BASE_URL }}</p>
         <p><span class="font-medium">Database:</span> {{ ODOO_DATABASE }}</p>
       </div>
+
+      <p v-if="successMessage" class="mt-4 text-sm text-emerald-700">{{ successMessage }}</p>
 
       <form class="mt-6 space-y-4" @submit.prevent="submitLogin">
         <label class="block space-y-1">

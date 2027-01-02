@@ -37,6 +37,12 @@ const router = createRouter({
       component: () => import('@/views/SalesOrdersManagementView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/change-password',
+      name: 'change-password',
+      component: () => import('@/views/ChangePasswordView.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 

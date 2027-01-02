@@ -24,4 +24,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      '/api/change-password': {
+        target: 'https://siskab.kanjabung.com',
+        changeOrigin: true,
+        rewrite: () => '/change_password',
+      },
+    },
+  },
 })

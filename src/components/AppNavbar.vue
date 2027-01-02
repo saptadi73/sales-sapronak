@@ -14,6 +14,7 @@ const links = computed(() => [
   { label: 'QR Reader', to: '/qr-reader' },
   { label: 'Sales Order', to: '/sales-order' },
   { label: 'Sales Orders', to: '/sales-orders' },
+  { label: 'Ganti Password', to: '/change-password' },
 ])
 
 async function logout() {
@@ -32,10 +33,11 @@ function closeMobile() {
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
       <RouterLink
         to="/qr-generator"
-        class="text-base font-bold text-slate-800"
+        class="flex items-center gap-2 text-base font-bold text-slate-800"
         @click="closeMobile"
       >
-        Odoo Sales Mobile
+        <img src="/logo-sapro.png" alt="Logo Sapronak" class="h-9 w-9 rounded-lg object-cover" />
+        <span>Sales Sapronak</span>
       </RouterLink>
 
       <button
